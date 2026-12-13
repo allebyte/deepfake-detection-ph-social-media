@@ -1,50 +1,48 @@
 # Comparative Analysis of AI-Driven Models for Detecting Deepfake Videos in the Philippine Social Media
 
-**Undergraduate Thesis — Bachelor of Science in Computer Science**  
-College of Computer Studies, San Pablo Colleges, San Pablo City, Laguna  
+Undergraduate Computer Science thesis repository (San Pablo Colleges, College of Computer Studies) by **Nica Joy Catipon** and **Ellaine B. Emralino**.
 
-* **Researchers:** Ellaine B. Emralino & Nica Joy Catipon
-* **Thesis Adviser:** Prof. Solejaena D. Herrera, MIT
+Evaluates five open-source deepfake detectors—**EfficientNet-B0**, **Xception**, **CNN+LSTM**, **GenConViT-ED**, and **FakeFormer-S**—across clean and FFmpeg-degraded benchmark splits (`test_180`, *N* = 180 drawn across FaceForensics++, Celeb-DF, and DFDC) and an exploratory Philippine social media set (`ph_in_the_wild`, *N* = 20), using *K* = 16 uniformly sampled facial frames per video.
 
----
+## December 13, 2026 Post-Fix Update
 
-## Overview
-This repository contains the experimental source code, Google Colab notebook, evaluation metrics, statistical test outputs, and 5-fold training logs for a controlled comparative evaluation of five AI-driven deepfake detection architectures across global benchmark datasets (`dev_720` and `test_180` under clean, moderate, and heavy compression tiers) and a supplementary Philippine social media evaluation set (`ph_in_the_wild`).
+During post-validation auditing, `evaluate_models.py` and `evaluate_ph.py` were patched via the shared `video_fake_prob` helper so **GenConViT-ED** extracts its class-1 (deepfake) probability using 2-class softmax (`[:, 1]`) rather than averaging logistic sigmoid outputs across both logits.
 
-### Evaluated Architectures
-* **CNN-Based Models:** `EfficientNet-B0`, `Xception`
-* **Hybrid Spatial-Temporal Model:** `CNN+LSTM`
-* **Transformer-Based Models:** `GenConViT-ED`, `FakeFormer-S`
+- Single-logit architectures (**EfficientNet-B0**, **Xception**, **CNN+LSTM**, **FakeFormer-S**) produced identical predictions.
+- No model checkpoints (`genconvit_fold0_best.pth`–`genconvit_fold4_best.pth`), hyperparameters, dataset manifests (`test_180.csv`, `ph_test.csv`), or *K* = 16 face-crop tensors were modified or retrained.
+- All benchmark tables, inferential statistics (`run_sop3_sop4.py`), figures in `10_RESULTS/`, and Tesla T4 latency benchmarks were regenerated on December 13, 2026. Pre-fix outputs are archived separately outside the main results directory (`10_RESULTS/backup_pre_softmax_fix/`).
 
-### Programming Language and Tools
-Python, PyTorch, OpenCV (YuNet), Scikit-learn, Pandas, FFmpeg, FFprobe, and Google Colab
+## Key Repository Files
 
----
+| Path | Role |
+| :--- | :--- |
+| `00_Setup_and_Training.ipynb` | Colab setup, preprocessing, and 5-fold training workflow |
+| `evaluate_models.py` | Benchmark evaluation on `test_180` (Clean, Tier 1 Moderate, Tier 2 Heavy) with `video_fake_prob` |
+| `evaluate_ph.py` | Cross-domain evaluation on `ph_in_the_wild` (*N* = 20) with `video_fake_prob` |
+| `run_sop3_sop4.py` | Cochran's *Q*, Holm–Bonferroni McNemar's, Friedman's tests, and Tesla T4 efficiency profiling |
+| `10_RESULTS/` | Post-fix CSV summaries and 300-DPI plots (December 13, 2026 run) |
 
-## Repository Structure
-* `notebooks/` — End-to-end Google Colab experimentation, training, and evaluation notebook(s)
-* `src/` — Modular Python preprocessing scripts (uniform 16-frame sampling & YuNet facial ROI extraction)
-* `metadata/` — Video-level dataset manifests (`dev_720.csv`, `test_180.csv`) and stratified 5-fold cross-validation splits (`fold_0.csv`–`fold_4.csv`)
-* `results/` — Summary tables, per-fold metrics, video-level predictions, statistical test outputs, and evaluation plots
-* `logs/` — Epoch-by-epoch training and validation history logs across all 5 folds (`25` training runs)
+## Post-Fix Results Summary (December 13, 2026)
 
----
+### 5-Fold Mean ROC-AUC Across Evaluation Conditions
 
-## Quick-Access Artifacts (CS Validation & Thesis Deliverables)
+| Architecture | Clean (`test_180`) | Tier 1 Moderate | Tier 2 Heavy | Philippine Set (`ph_in_the_wild`, *N* = 20) |
+| :--- | :---: | :---: | :---: | :---: |
+| EfficientNet-B0 | 0.8491 | 0.7694 | 0.6053 | 0.6540 |
+| Xception | **0.9593** | **0.8793** | 0.6576 | **0.6840** |
+| CNN+LSTM | 0.8015 | 0.7194 | 0.5389 | 0.6240 |
+| GenConViT-ED | 0.8554 | 0.8127 | 0.6700 | 0.6240 |
+| FakeFormer-S | 0.8069 | 0.7814 | **0.7122** | 0.6080 |
 
-### 1. Detection Performance & Efficiency Tables (SOP 1, SOP 2 & SOP 4)
-* [test180_summary_table.csv](results/test180_summary_table.csv) — Global benchmark detection metrics across Clean, Tier 1 (Moderate), and Tier 2 (Heavy) conditions
-* [ph_summary_table.csv](results/ph_summary_table.csv) — Cross-domain evaluation results on the Philippine social media dataset (`ph_in_the_wild`)
-* [sop4_computational_efficiency.csv](results/sop4_computational_efficiency.csv) — GPU inference latency (ms/video), checkpoint size (MB), parameter counts, and peak CUDA VRAM
-* [ph_pairs_preview.jpg](results/ph_pairs_preview.jpg) — Visual verification contact sheet of the 10 identity-matched Philippine video pairs
+- **Clean accuracy (5-fold mean):** Xception 89.00% (*SD* = 1.64%; ensemble 92.78%, ensemble AUC 0.9726), EfficientNet-B0 78.56% ± 3.01%, GenConViT-ED 77.67% ± 3.27% (ensemble AUC 0.8885), FakeFormer-S 74.11% ± 3.06%, CNN+LSTM 73.33% ± 2.86%.
+- **Omnibus & post-hoc inference (α = .05, *df* = 4):** Cochran's *Q* was significant on Clean (*Q* = 32.0750, *p* = 1.85 × 10⁻⁶), Tier 1 (*Q* = 13.3333, *p* = .0098), and Tier 2 (*Q* = 15.5523, *p* = .0037), and non-significant on `ph_in_the_wild` (*Q* = 1.1765, *p* = .8820). After Holm–Bonferroni adjustment, Xception outperformed all four peers on Clean (Holm *p* ≤ 2.51 × 10⁻⁴), Tier 1 pairwise gaps were non-significant (Holm *p* = .0549–.0878), and FakeFormer-S outperformed CNN+LSTM on Tier 2 (Holm *p* = .0155).
 
-### 2. Statistical Significance Outputs (SOP 3)
-* [stats_cochrans_q.csv](results/stats_cochrans_q.csv) & [stats_mcnemar_pairwise.csv](results/stats_mcnemar_pairwise.csv) — Omnibus Cochran's *Q* and Holm-Bonferroni corrected pairwise McNemar's tests on `test_180`
-* [stats_friedman_all_metrics.csv](results/stats_friedman_all_metrics.csv) — Friedman's test across 5 cross-validation folds (Accuracy, Precision, Recall, F1-score, and ROC-AUC)
-* [stats_ph_cochrans_q.csv](results/stats_ph_cochrans_q.csv) & [stats_ph_mcnemar_pairwise.csv](results/stats_ph_mcnemar_pairwise.csv) — Non-parametric tests on `ph_in_the_wild`
+### Computational Efficiency Profile (NVIDIA Tesla T4, 16 GB VRAM, *K* = 16 Frames)
 
-### 3. Evaluation Plots & Training Logs
-* **Figures:** [fig_degradation_robustness.png](results/fig_degradation_robustness.png) | [fig_roc_curves_test180.png](results/fig_roc_curves_test180.png) | [fig_roc_curves_ph.png](results/fig_roc_curves_ph.png)
-* **5-Fold Training Histories:** [logs/](logs/)
-
-> **Note on Large Binary Files:** Raw `.mp4` video datasets (`dev_720`, `test_180`, `ph_in_the_wild`), extracted facial frame crops, and trained `.pth` model checkpoints are archived externally on Google Drive due to GitHub file-size limits.
+| Architecture | Input (px) | Latency (ms/video) | Model Size (MB) | Trainable Params | Weight RAM (MB) | Peak VRAM (MB) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| EfficientNet-B0 | 224 × 224 | 20.11 | 15.58 | 4.01M (4,008,829) | 15.29 | 217.59 |
+| Xception | 299 × 299 | 142.23 | 79.68 | 20.81M (20,809,001) | 79.38 | 696.12 |
+| CNN+LSTM | 224 × 224 | 22.89 | 21.58 | 5.58M (5,582,717) | 21.30 | 223.60 |
+| GenConViT-ED | 224 × 224 | 169.79 | 211.27 | 55.35M (55,345,628) | 211.13 | 464.83 |
+| FakeFormer-S | 112 × 112 | 61.06 | 81.86 | 21.44M (21,444,865) | 81.81 | 147.81 |
