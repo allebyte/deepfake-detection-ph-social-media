@@ -6,21 +6,21 @@ Evaluates five open-source deepfake detectors—**EfficientNet-B0**, **Xception*
 
 ## December 13, 2026 Post-Fix Update
 
-During post-validation auditing, `evaluate_models.py` and `evaluate_ph.py` were patched via the shared `video_fake_prob` helper so **GenConViT-ED** extracts its class-1 (deepfake) probability using 2-class softmax (`[:, 1]`) rather than averaging logistic sigmoid outputs across both logits.
+During post-validation auditing, the evaluation logic (executed inside `notebooks/00_Setup_and_Training.ipynb` via the shared `video_fake_prob` helper, corresponding to the `evaluate_models.py` and `evaluate_ph.py` modules documented in the validation addendum) was corrected so **GenConViT-ED** extracts its class-1 (deepfake) probability using 2-class softmax (`[:, 1]`) rather than averaging logistic sigmoid outputs across both logits.
 
 - Single-logit architectures (**EfficientNet-B0**, **Xception**, **CNN+LSTM**, **FakeFormer-S**) produced identical predictions.
 - No model checkpoints (`genconvit_fold0_best.pth`–`genconvit_fold4_best.pth`), hyperparameters, dataset manifests (`test_180.csv`, `ph_test.csv`), or *K* = 16 face-crop tensors were modified or retrained.
-- All benchmark tables, inferential statistics (`run_sop3_sop4.py`), figures in `10_RESULTS/`, and Tesla T4 latency benchmarks were regenerated on December 13, 2026. Pre-fix outputs are archived separately outside the main results directory (`10_RESULTS/backup_pre_softmax_fix/`).
+- All benchmark tables, inferential statistics, plots in `results/`, and Tesla T4 latency benchmarks were regenerated on December 13, 2026. Pre-fix outputs are archived offline outside this repository (`10_RESULTS/backup_pre_softmax_fix/`).
 
-## Key Repository Files
+## Repository Layout
 
 | Path | Role |
 | :--- | :--- |
-| `00_Setup_and_Training.ipynb` | Colab setup, preprocessing, and 5-fold training workflow |
-| `evaluate_models.py` | Benchmark evaluation on `test_180` (Clean, Tier 1 Moderate, Tier 2 Heavy) with `video_fake_prob` |
-| `evaluate_ph.py` | Cross-domain evaluation on `ph_in_the_wild` (*N* = 20) with `video_fake_prob` |
-| `run_sop3_sop4.py` | Cochran's *Q*, Holm–Bonferroni McNemar's, Friedman's tests, and Tesla T4 efficiency profiling |
-| `10_RESULTS/` | Post-fix CSV summaries and 300-DPI plots (December 13, 2026 run) |
+| `notebooks/00_Setup_and_Training.ipynb` | Colab setup, preprocessing, 5-fold training, evaluation (`video_fake_prob`), statistical tests, and Tesla T4 profiling |
+| `src/prepare_ph_dataset.py` | Philippine social media dataset preparation script |
+| `results/` | Post-fix December 13, 2026 CSV summaries and 300-DPI plots, plus unchanged 5-fold training CV summaries and `ph_pairs_preview.jpg` |
+| `metadata/` | Dataset split metadata files |
+| `logs/` | Training logs |
 
 ## Post-Fix Results Summary (December 13, 2026)
 
